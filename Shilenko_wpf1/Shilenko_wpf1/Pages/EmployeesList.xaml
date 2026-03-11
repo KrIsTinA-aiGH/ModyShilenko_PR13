@@ -1,0 +1,81 @@
+﻿<Page Loaded="Page_Loaded" x:Class="Shilenko_wpf1.Pages.EmployeesList"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:Shilenko_wpf1.Pages"
+      mc:Ignorable="d" 
+      d:DesignHeight="600" d:DesignWidth="900"
+      Title="Список сотрудников">
+
+    <Grid Background="White">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Заголовок и кнопка печати -->
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Grid.Column="0" Text="Список сотрудников" 
+                       FontSize="24" FontWeight="Bold" 
+                       HorizontalAlignment="Center" Margin="10"/>
+
+            <Button Grid.Column="1" Content="Печать списка" 
+                    Margin="10" Padding="15,5"
+                    Click="PrintListButton_Click"/>
+        </Grid>
+
+        <!-- Панель поиска и фильтрации -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="10">
+            <TextBlock Text="Поиск по ФИО:" VerticalAlignment="Center" Margin="5,0"/>
+            <TextBox x:Name="txtSearch" Width="200" Margin="5,0" 
+                     TextChanged="txtSearch_TextChanged"/>
+            <TextBlock Text="Фильтр по должности:" VerticalAlignment="Center" Margin="20,0,5,0"/>
+            <ComboBox x:Name="cmbPositionFilter" Width="200" Margin="5,0"
+                      SelectionChanged="cmbPositionFilter_SelectionChanged"/>
+            <Button x:Name="btnAddEmployee" Content="Добавить сотрудника" 
+                    Margin="20,0,5,0" Padding="10,5" Click="btnAddEmployee_Click"/>
+        </StackPanel>
+
+        <!-- FlowDocumentReader с ListView внутри -->
+        <FlowDocumentReader x:Name="flowDocumentReader" Grid.Row="2" 
+                            ViewingMode="Scroll" Margin="10" >
+            <FlowDocument x:Name="flowDocument">
+                <BlockUIContainer>
+                    <ListView x:Name="lvEmployees"
+                              MouseDoubleClick="lvEmployees_MouseDoubleClick"
+                              BorderThickness="0">
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="ID" Width="50" 
+                                                DisplayMemberBinding="{Binding EmployeeID}"/>
+                                <GridViewColumn Header="Фамилия" Width="120" 
+                                                DisplayMemberBinding="{Binding LastName}"/>
+                                <GridViewColumn Header="Имя" Width="120" 
+                                                DisplayMemberBinding="{Binding FirstName}"/>
+                                <GridViewColumn Header="Должность" Width="150" 
+                                                DisplayMemberBinding="{Binding EmployeePositions.PositionName}"/>
+                                <GridViewColumn Header="Дата приёма" Width="100" 
+                                                DisplayMemberBinding="{Binding HireDate, StringFormat='{}{0:dd.MM.yyyy}'}"/>
+                                <GridViewColumn Header="Телефон" Width="120" 
+                                                DisplayMemberBinding="{Binding Phone}"/>
+                                <GridViewColumn Header="Email" Width="200" 
+                                                DisplayMemberBinding="{Binding Email}"/>
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                </BlockUIContainer>
+            </FlowDocument>
+        </FlowDocumentReader>
+
+        <!-- Статусная строка -->
+        <TextBlock Grid.Row="3" x:Name="tbStatus" Margin="10"/>
+    </Grid>
+</Page>
