@@ -4,24 +4,43 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:local="clr-namespace:Shilenko_wpf1.Pages"
-      mc:Ignorable="d" 
-      d:DesignHeight="600" d:DesignWidth="600"
-      Title="Добавление/редактирование сотрудника">
+      mc:Ignorable="d" d:DesignWidth="600"
+      Title="Добавление/редактирование сотрудника" Height="854.667">
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <Grid Background="White" Margin="20">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
+                <!-- 0: Заголовок -->
                 <RowDefinition Height="Auto"/>
+                <!-- 1: Фамилия -->
                 <RowDefinition Height="Auto"/>
+                <!-- 2: Имя -->
                 <RowDefinition Height="Auto"/>
+                <!-- 3: Должность -->
                 <RowDefinition Height="Auto"/>
+                <!-- 4: Дата приёма -->
                 <RowDefinition Height="Auto"/>
+                <!-- 5: Телефон -->
                 <RowDefinition Height="Auto"/>
+                <!-- 6: Email -->
                 <RowDefinition Height="Auto"/>
+                <!-- 7: Фото -->
                 <RowDefinition Height="Auto"/>
+                <!-- 8: Путь фото -->
+                <!-- Новые строки для паспорта -->
+                <RowDefinition Height="Auto"/>
+                <!-- 9: Серия и Номер -->
+                <RowDefinition Height="Auto"/>
+                <!-- 10: Кем выдан -->
+                <RowDefinition Height="Auto"/>
+                <!-- 11: Дата выдачи -->
+                <RowDefinition Height="Auto"/>
+                <!-- 12: Адрес прописки -->
                 <RowDefinition Height="*"/>
+                <!-- 13: Пустое место -->
                 <RowDefinition Height="Auto"/>
+                <!-- 14: Кнопки (было 11) -->
             </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
@@ -35,71 +54,74 @@
                        HorizontalAlignment="Center" Margin="0,0,0,20"/>
 
             <!-- Фамилия -->
-            <TextBlock Grid.Row="1" Grid.Column="0" Text="Фамилия:" 
-                       VerticalAlignment="Center" Margin="0,5"/>
-            <TextBox Grid.Row="1" Grid.Column="1" x:Name="txtLastName" 
-                     Margin="5" MinWidth="200"/>
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="Фамилия:" VerticalAlignment="Center" Margin="0,5"/>
+            <TextBox Grid.Row="1" Grid.Column="1" x:Name="txtLastName" Margin="5" MinWidth="200"/>
 
             <!-- Имя -->
-            <TextBlock Grid.Row="2" Grid.Column="0" Text="Имя:" 
-                       VerticalAlignment="Center" Margin="0,5"/>
-            <TextBox Grid.Row="2" Grid.Column="1" x:Name="txtFirstName" 
-                     Margin="5" MinWidth="200"/>
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="Имя:" VerticalAlignment="Center" Margin="0,5"/>
+            <TextBox Grid.Row="2" Grid.Column="1" x:Name="txtFirstName" Margin="5" MinWidth="200"/>
 
             <!-- Должность -->
-            <TextBlock Grid.Row="3" Grid.Column="0" Text="Должность:" 
-                       VerticalAlignment="Center" Margin="0,5"/>
-            <ComboBox Grid.Row="3" Grid.Column="1" x:Name="cmbPosition" 
-                      Margin="5" MinWidth="200"/>
+            <TextBlock Grid.Row="3" Grid.Column="0" Text="Должность:" VerticalAlignment="Center" Margin="0,5"/>
+            <ComboBox Grid.Row="3" Grid.Column="1" x:Name="cmbPosition" Margin="5" MinWidth="200"/>
 
             <!-- Дата приёма -->
-            <TextBlock Grid.Row="4" Grid.Column="0" Text="Дата приёма:" 
-                       VerticalAlignment="Center" Margin="0,5"/>
-            <DatePicker Grid.Row="4" Grid.Column="1" x:Name="dpHireDate" 
-                        Margin="5" SelectedDateFormat="Short"/>
+            <TextBlock Grid.Row="4" Grid.Column="0" Text="Дата приёма:" VerticalAlignment="Center" Margin="0,5"/>
+            <DatePicker Grid.Row="4" Grid.Column="1" x:Name="dpHireDate" Margin="5" SelectedDateFormat="Short"/>
 
             <!-- Телефон -->
-            <TextBlock Grid.Row="5" Grid.Column="0" Text="Телефон:" 
-                       VerticalAlignment="Center" Margin="0,5"/>
-            <TextBox Grid.Row="5" Grid.Column="1" x:Name="txtPhone" 
-                     Margin="5" MinWidth="200"/>
+            <TextBlock Grid.Row="5" Grid.Column="0" Text="Телефон:" VerticalAlignment="Center" Margin="0,5"/>
+            <TextBox Grid.Row="5" Grid.Column="1" x:Name="txtPhone" Margin="5" MinWidth="200"/>
 
             <!-- Email -->
-            <TextBlock Grid.Row="6" Grid.Column="0" Text="Email:" 
-                       VerticalAlignment="Center" Margin="0,5"/>
-            <TextBox Grid.Row="6" Grid.Column="1" x:Name="txtEmail" 
-                     Margin="5" MinWidth="200"/>
+            <TextBlock Grid.Row="6" Grid.Column="0" Text="Email:" VerticalAlignment="Center" Margin="0,5"/>
+            <TextBox Grid.Row="6" Grid.Column="1" x:Name="txtEmail" Margin="5" MinWidth="200"/>
 
-            <!-- Изображение -->
-            <TextBlock Grid.Row="7" Grid.Column="0" Text="Фотография:" 
-                       VerticalAlignment="Top" Margin="0,5"/>
+            <!-- Фотография -->
+            <TextBlock Grid.Row="7" Grid.Column="0" Text="Фотография:" VerticalAlignment="Top" Margin="0,5"/>
             <StackPanel Grid.Row="7" Grid.Column="1" Margin="5">
-                <Image x:Name="imgPhoto" Width="120" Height="120" 
-       Stretch="Uniform" Margin="10">
+                <Image x:Name="imgPhoto" Width="120" Height="120" Stretch="Uniform" Margin="10">
                     <Image.Source>
                         <BitmapImage UriSource="/Resources/picture.png"/>
                     </Image.Source>
                 </Image>
-                <Button x:Name="btnSelectImage" Content="Выбрать изображение" 
-                        Margin="0,5,0,0" Padding="5,2" Click="btnSelectImage_Click"/>
+                <Button x:Name="btnSelectImage" Content="Выбрать изображение" Margin="0,5,0,0" Padding="5,2" Click="btnSelectImage_Click"/>
             </StackPanel>
 
             <!-- Путь к изображению -->
-            <TextBlock Grid.Row="8" Grid.Column="0" Text="Путь к изображению:" 
-           VerticalAlignment="Center" Margin="0,10"/>
-            <TextBox Grid.Row="8" Grid.Column="1" x:Name="txtImagePath" 
-         Margin="0,10" Height="25" VerticalContentAlignment="Center" IsReadOnly="True"/>
+            <TextBlock Grid.Row="8" Grid.Column="0" Text="Путь к фото:" VerticalAlignment="Center" Margin="0,10"/>
+            <TextBox Grid.Row="8" Grid.Column="1" x:Name="txtImagePath" Margin="0,10" Height="25" VerticalContentAlignment="Center" IsReadOnly="True"/>
 
-            <!-- Кнопки -->
-            <StackPanel Grid.Row="11" Grid.ColumnSpan="2" 
+            <!-- === НОВЫЕ ПОЛЯ: ПАСПОРТ === -->
+
+            <!-- Серия и Номер (в одной строке) -->
+            <TextBlock Grid.Row="9" Grid.Column="0" Text="Паспорт (серия/номер):" VerticalAlignment="Center" Margin="0,5"/>
+            <StackPanel Grid.Row="9" Grid.Column="1" Orientation="Horizontal" Margin="5">
+                <TextBox x:Name="txtPassportSeries" Width="80" Margin="0,0,10,0" ToolTip="Серия (напр. 4500)"/>
+                <TextBox x:Name="txtPassportNumber" Width="120" ToolTip="Номер (напр. 123456)"/>
+            </StackPanel>
+
+            <!-- Кем выдан -->
+            <TextBlock Grid.Row="10" Grid.Column="0" Text="Кем выдан:" VerticalAlignment="Top" Margin="0,5"/>
+            <TextBox Grid.Row="10" Grid.Column="1" x:Name="txtPassportIssuedBy" Margin="5" MinWidth="200" Height="60" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"/>
+
+            <!-- Дата выдачи -->
+            <TextBlock Grid.Row="11" Grid.Column="0" Text="Дата выдачи:" VerticalAlignment="Center" Margin="0,5"/>
+            <DatePicker Grid.Row="11" Grid.Column="1" x:Name="dpPassportIssueDate" Margin="5" SelectedDateFormat="Short"/>
+
+            <!-- Адрес прописки -->
+            <TextBlock Grid.Row="12" Grid.Column="0" Text="Адрес прописки:" VerticalAlignment="Top" Margin="0,5"/>
+            <TextBox Grid.Row="12" Grid.Column="1" x:Name="txtPassportAddress" Margin="5" MinWidth="200" Height="60" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"/>
+
+            <!-- === КОНЕЦ НОВЫХ ПОЛЕЙ === -->
+
+            <!-- Кнопки (сдвинули Row с 11 на 14) -->
+            <StackPanel Grid.Row="14" Grid.ColumnSpan="2" 
                         Orientation="Horizontal" HorizontalAlignment="Center" 
                         Margin="0,20,0,0">
-                <Button x:Name="btnSave" Content="Сохранить" 
-                        Width="120" Height="30" Margin="10" Click="btnSave_Click"/>
-                <Button x:Name="btnDelete" Content="Удалить" 
-                        Width="120" Height="30" Margin="10" Click="btnDelete_Click"/>
-                <Button x:Name="btnCancel" Content="Отмена" 
-                        Width="120" Height="30" Margin="10" Click="btnCancel_Click"/>
+                <Button x:Name="btnSave" Content="Сохранить" Width="120" Height="30" Margin="10" Click="btnSave_Click"/>
+                <Button x:Name="btnDelete" Content="Удалить" Width="120" Height="30" Margin="10" Click="btnDelete_Click"/>
+                <Button x:Name="btnCancel" Content="Отмена" Width="120" Height="30" Margin="10" Click="btnCancel_Click"/>
             </StackPanel>
         </Grid>
     </ScrollViewer>

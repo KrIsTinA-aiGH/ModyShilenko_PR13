@@ -77,17 +77,22 @@ namespace Shilenko_wpf1.Pages
                 tbTitle.Text = "Добавление сотрудника";
                 btnDelete.Visibility = Visibility.Collapsed;
                 dpHireDate.SelectedDate = DateTime.Today;
-
-                // Устанавливаем изображение по умолчанию
                 SetDefaultImage();
                 txtImagePath.Text = "Изображение не выбрано";
+
+                // Очистка новых полей
+                txtPassportSeries.Text = "";
+                txtPassportNumber.Text = "";
+                txtPassportIssuedBy.Text = "";
+                dpPassportIssueDate.SelectedDate = null;
+                txtPassportAddress.Text = "";
             }
-            else // Редактирование существующего
+            else // Редактирование
             {
                 tbTitle.Text = "Редактирование сотрудника";
                 btnDelete.Visibility = Visibility.Visible;
 
-                // Загружаем данные сотрудника
+                // Старые поля
                 txtLastName.Text = _currentEmployee.LastName;
                 txtFirstName.Text = _currentEmployee.FirstName;
                 cmbPosition.SelectedValue = _currentEmployee.PositionID;
@@ -95,49 +100,41 @@ namespace Shilenko_wpf1.Pages
                 txtPhone.Text = _currentEmployee.Phone;
                 txtEmail.Text = _currentEmployee.Email;
 
-                // Пока просто показываем, что изображение не выбрано
+                // === НОВЫЕ ПОЛЯ: ЗАГРУЗКА ИЗ БД ===
+                txtPassportSeries.Text = _currentEmployee.PassportSeries ?? "";
+                txtPassportNumber.Text = _currentEmployee.PassportNumber ?? "";
+                txtPassportIssuedBy.Text = _currentEmployee.PassportIssuedBy ?? "";
+                dpPassportIssueDate.SelectedDate = _currentEmployee.PassportIssueDate;
+                txtPassportAddress.Text = _currentEmployee.PassportAddress ?? "";
+                // ====================================
+
                 SetDefaultImage();
                 txtImagePath.Text = "Изображение не сохранено в базе";
             }
 
-            // Загружаем сохраненное изображение если есть
+            // Загрузка изображения (код остался прежним)
             if (!string.IsNullOrEmpty(_currentEmployee.PhotoPath))
             {
                 try
                 {
                     string imagesFolder = GetEmployeeImagesFolder();
                     string imageFullPath = Path.Combine(imagesFolder, _currentEmployee.PhotoPath);
-
                     if (File.Exists(imageFullPath))
                     {
-                        // Загружаем изображение
                         BitmapImage bitmap = new BitmapImage();
                         bitmap.BeginInit();
                         bitmap.UriSource = new Uri(imageFullPath);
                         bitmap.CacheOption = BitmapCacheOption.OnLoad;
                         bitmap.EndInit();
                         bitmap.Freeze();
-
                         imgPhoto.Source = bitmap;
                         txtImagePath.Text = imageFullPath;
                     }
-                    else
-                    {
-                        SetDefaultImage();
-                        txtImagePath.Text = "Файл изображения не найден: " + _currentEmployee.PhotoPath;
-                    }
+                    else { SetDefaultImage(); }
                 }
-                catch (Exception ex)
-                {
-                    SetDefaultImage();
-                    txtImagePath.Text = $"Ошибка загрузки: {ex.Message}";
-                }
+                catch { SetDefaultImage(); }
             }
-            else
-            {
-                SetDefaultImage();
-                txtImagePath.Text = "Изображение не сохранено";
-            }
+            else { SetDefaultImage(); }
         }
 
         /// <summary>
@@ -261,7 +258,7 @@ namespace Shilenko_wpf1.Pages
 
             try
             {
-                // Заполняем данные сотрудника
+                // Заполняем старые данные
                 _currentEmployee.LastName = txtLastName.Text;
                 _currentEmployee.FirstName = txtFirstName.Text;
                 _currentEmployee.PositionID = (int)cmbPosition.SelectedValue;
@@ -269,8 +266,16 @@ namespace Shilenko_wpf1.Pages
                 _currentEmployee.Phone = txtPhone.Text;
                 _currentEmployee.Email = txtEmail.Text;
 
-                // Сохраняем сотрудника в БД чтобы получить EmployeeID
-                if (_currentEmployee.EmployeeID == 0) // Новый сотрудник
+                // === НОВЫЕ ПОЛЯ: СОХРАНЕНИЕ В БД ===
+                _currentEmployee.PassportSeries = txtPassportSeries.Text.Trim();
+                _currentEmployee.PassportNumber = txtPassportNumber.Text.Trim();
+                _currentEmployee.PassportIssuedBy = txtPassportIssuedBy.Text.Trim();
+                _currentEmployee.PassportIssueDate = dpPassportIssueDate.SelectedDate;
+                _currentEmployee.PassportAddress = txtPassportAddress.Text.Trim();
+                // ====================================
+
+                // Сохранение в БД (логика осталась прежней)
+                if (_currentEmployee.EmployeeID == 0)
                 {
                     _db.Employees.Add(_currentEmployee);
                 }

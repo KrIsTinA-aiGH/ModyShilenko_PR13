@@ -45,6 +45,16 @@ public partial class Employees
 
     public string PhotoPath { get; set; }
 
+    public string PassportSeries { get; set; }
+
+    public string PassportNumber { get; set; }
+
+    public string PassportIssuedBy { get; set; }
+
+    public Nullable<System.DateTime> PassportIssueDate { get; set; }
+
+    public string PassportAddress { get; set; }
+
 
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]

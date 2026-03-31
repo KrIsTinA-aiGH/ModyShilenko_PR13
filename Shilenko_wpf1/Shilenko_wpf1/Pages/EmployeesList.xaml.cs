@@ -8,6 +8,9 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
+using Xceed.Words.NET;
+using System.IO;
+
 
 namespace Shilenko_wpf1.Pages
 {
@@ -196,51 +199,62 @@ namespace Shilenko_wpf1.Pages
         /// <param name="e">Данные события.</param>
         private void PrintListButton_Click(object sender, RoutedEventArgs e)
         {
-            // Получаем FlowDocument из FlowDocumentReader
+            // FlowDocument — это документ с "плавающим" содержимым
             FlowDocument doc = flowDocumentReader.Document;
+
+            // Проверяем, загружен ли документ 
             if (doc == null)
             {
                 MessageBox.Show("Документ не найден.");
                 return;
             }
 
-            // Создаем диалог печати
+            // Создаём экземпляр стандартного диалога печати WPF
+            // PrintDialog позволяет пользователю выбрать принтер, настройки бумаги, диапазон страниц и т.д.
             PrintDialog printDialog = new PrintDialog();
 
-            // Пользователю рекомендуется выбрать принтер "Microsoft Print to PDF"
+            // Открываем модальное окно диалога печати
+            // ShowDialog() возвращает true, только если пользователь нажал кнопку "Печать"
             if (printDialog.ShowDialog() == true)
             {
-                // Сохраняем оригинальные значения для восстановления после печати
-                double originalPageHeight = doc.PageHeight;
-                double originalPageWidth = doc.PageWidth;
-                Thickness originalPadding = doc.PagePadding;
-                double originalColumnGap = doc.ColumnGap;
-                double originalColumnWidth = doc.ColumnWidth;
 
-                // Устанавливаем параметры для печати под размер области печати
-                doc.PageHeight = printDialog.PrintableAreaHeight;
-                doc.PageWidth = printDialog.PrintableAreaWidth;
-                doc.PagePadding = new Thickness(40);
-                doc.ColumnGap = 0;
-                doc.ColumnWidth = printDialog.PrintableAreaWidth;
+                double originalPageHeight = doc.PageHeight;       // оригинальная высота страницы
+                double originalPageWidth = doc.PageWidth;         // оригинальная ширина страницы
+                Thickness originalPadding = doc.PagePadding;      // оригинальные отступы страницы
+                double originalColumnGap = doc.ColumnGap;         // оригинальное расстояние между колонками 
+                double originalColumnWidth = doc.ColumnWidth;     // оригинальная ширина колонки контента  
+                doc.PageHeight = printDialog.PrintableAreaHeight; // устанавливаем высоту страницы равной печатной области принтера
+                doc.PageWidth = printDialog.PrintableAreaWidth;   // устанавливаем ширину страницы равной печатной области принтера
+                doc.PagePadding = new Thickness(40);              // устанавливаем равномерные отступы 40 единиц 
+                doc.ColumnGap = 0;                                // убираем промежуток между колонками 
+                doc.ColumnWidth = printDialog.PrintableAreaWidth; // делаем ширину колонки равной ширине печатной области
 
                 try
                 {
-                    // Печатаем документ. FlowDocument реализует интерфейс 
-                    // IDocumentPaginatorSource, который предоставляет DocumentPaginator
+
                     IDocumentPaginatorSource idpSource = doc;
+
+                    // Запускаем печать документа
+                    // Первый аргумент: idpSource.DocumentPaginator — объект, который построчно подготавливает контент для принтера
+                    // Метод PrintDocument — блокирующий: выполнение продолжится только после завершения печати
                     printDialog.PrintDocument(idpSource.DocumentPaginator, "Список сотрудников");
+
+
                     MessageBox.Show("Список успешно отправлен на печать (или сохранен в PDF).",
-                        "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
+                        "Успех",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Information);
                 }
                 catch (Exception ex)
                 {
+
                     MessageBox.Show($"Ошибка печати: {ex.Message}",
-                        "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                        "Ошибка",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Error);
                 }
                 finally
                 {
-                    // Восстанавливаем оригинальные параметры документа для отображения на экране
                     doc.PageHeight = originalPageHeight;
                     doc.PageWidth = originalPageWidth;
                     doc.PagePadding = originalPadding;
@@ -249,7 +263,6 @@ namespace Shilenko_wpf1.Pages
                 }
             }
         }
-
         /* 
          * =========================================================================
          * ЗАДАНИЕ 2: Печать индивидуального документа (Личная карточка сотрудника)
@@ -299,7 +312,7 @@ namespace Shilenko_wpf1.Pages
             // Добавляем строки таблицы с данными
             AddTableRow(table, "ФИО:", $"{selectedEmployee.LastName} {selectedEmployee.FirstName}");
             AddTableRow(table, "Должность:", selectedEmployee.EmployeePositions?.PositionName ?? "Не указана");
-            AddTableRow(table, "Дата приема:",selectedEmployee.HireDate != null? ((DateTime)selectedEmployee.HireDate).ToShortDateString(): "Не указана");
+            AddTableRow(table, "Дата приема:", selectedEmployee.HireDate != null ? ((DateTime)selectedEmployee.HireDate).ToShortDateString() : "Не указана");
             AddTableRow(table, "Телефон:", selectedEmployee.Phone ?? "Не указан");
             AddTableRow(table, "Email:", selectedEmployee.Email ?? "Не указан");
 
@@ -361,6 +374,172 @@ namespace Shilenko_wpf1.Pages
                 table.RowGroups.Add(new TableRowGroup());
 
             table.RowGroups[0].Rows.Add(row);
+        }
+        /// <summary>
+        /// Обработчик нажатия кнопки "Создать договор".
+        /// Генерирует трудовой договор на основе выбранного сотрудника используя библиотеку DocX.
+        /// </summary>
+        private void CreateContractButton_Click(object sender, RoutedEventArgs e)
+        {
+            // 1. Получаем выбранного сотрудника
+            var selectedEmployee = lvEmployees.SelectedItem as Employees;
+
+            if (selectedEmployee == null)
+            {
+                MessageBox.Show("Выберите сотрудника в списке для создания договора.", "Внимание",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            // Проверка наличия должности (подгружаем явно, если не было включено в список)
+            if (selectedEmployee.EmployeePositions == null)
+            {
+                using (var dbTemp = new AutobaseEntities())
+                {
+                    selectedEmployee = dbTemp.Employees
+                        .Include("EmployeePositions")
+                        .FirstOrDefault(emp => emp.EmployeeID == selectedEmployee.EmployeeID);
+                }
+
+                if (selectedEmployee?.EmployeePositions == null)
+                {
+                    MessageBox.Show("У сотрудника не указана должность.", "Ошибка",
+                        MessageBoxButton.OK, MessageBoxImage.Error);
+                    return;
+                }
+            }
+
+            try
+            {
+                // 2. Путь к шаблону 
+                string appPath = AppDomain.CurrentDomain.BaseDirectory;
+                string templatePath = Path.Combine(appPath, "blank-trudovogo-dogovora.docx");
+
+                if (!File.Exists(templatePath))
+                {
+                    MessageBox.Show($"Шаблон договора не найден:\n{templatePath}\n\nУбедитесь, что файл 'blank-trudovogo-dogovora.docx' добавлен в проект и его свойство 'Копировать в выходную директорию' установлено в 'Копировать при наличии новых файлов'.",
+                        "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                    return;
+                }
+
+                // 3. Подготовка данных для замены
+                var replacements = new Dictionary<string, string>();
+
+                // --- Основные данные ---
+                replacements.Add("{ContractNumber}", $"№{selectedEmployee.EmployeeID}-{DateTime.Now.Year}");
+                replacements.Add("{City}", "г. Новосибирск");
+                replacements.Add("{ContractDate}", DateTime.Now.ToString("dd.MM.yyyy"));
+                replacements.Add("{CompanyName}", "ООО «Автобаза»");
+                replacements.Add("{DirectorName}", "Петров Петр Петрович");
+
+                string fullName = $"{selectedEmployee.LastName} {selectedEmployee.FirstName}";
+                replacements.Add("{EmployeeFullName}", fullName);
+
+                // Должность и работа
+                replacements.Add("{PositionName}", selectedEmployee.EmployeePositions.PositionName ?? "Не указана");
+                replacements.Add("{WorkPlace}", "г. Новосибирск, ул. Транспортная, д. 1");
+                replacements.Add("{HireDate}", selectedEmployee.HireDate.ToString("dd.MM.yyyy"));
+                replacements.Add("{ProbationPeriod}", "3");
+
+                // Оклад
+                decimal salary = selectedEmployee.EmployeePositions.Salary;
+                replacements.Add("{Salary}", salary.ToString("N2"));
+              
+
+                // --- Паспортные данные ---
+                string GetProp(string name)
+                {
+                    var prop = typeof(Employees).GetProperty(name);
+                    if (prop != null)
+                    {
+                        var val = prop.GetValue(selectedEmployee);
+                        return val?.ToString() ?? "________";
+                    }
+                    return "________";
+                }
+
+                replacements.Add("{PassportSeries}", GetProp("PassportSeries"));
+                replacements.Add("{PassportNumber}", GetProp("PassportNumber"));
+                replacements.Add("{PassportIssuedBy}", GetProp("PassportIssuedBy"));
+                replacements.Add("{PassportAddress}", GetProp("PassportAddress"));
+
+                var dateProp = typeof(Employees).GetProperty("PassportIssueDate");
+                string pDate = "________";
+                if (dateProp != null)
+                {
+                    var dateVal = dateProp.GetValue(selectedEmployee) as DateTime?;
+                    if (dateVal.HasValue)
+                        pDate = dateVal.Value.ToString("dd.MM.yyyy");
+                }
+                replacements.Add("{PassportIssueDate}", pDate);
+
+                // --- Подписи и реквизиты ---
+                replacements.Add("{EmployerSignDate}", DateTime.Now.ToString("dd.MM.yyyy"));
+                replacements.Add("{EmployerINN}", "5400000000");
+                replacements.Add("{EmployerAddress}", "630000, г. Новосибирск, ул. Транспортная, 1");
+                replacements.Add("{EmployeeReceiveDate}", DateTime.Now.ToString("dd.MM.yyyy"));
+                replacements.Add("{EmployeeFullNameAgain}", fullName);
+
+                // 4. Формирование пути сохранения (СОХРАНЯЕМ В ПАПКУ С ПРОГРАММОЙ!)
+                // Это надежнее, чем рабочий стол, так как нет проблем с правами доступа и OneDrive
+                string fileName = $"DOGOVOR_{selectedEmployee.LastName}_{selectedEmployee.FirstName}.docx";
+                string savePath = Path.Combine(appPath, fileName);
+
+                // Если файл уже есть от прошлого раза - удаляем его, чтобы создать заново
+                if (File.Exists(savePath))
+                {
+                    try { File.Delete(savePath); } catch { }
+                }
+
+                // 5. Генерация документа
+                using (DocX document = DocX.Load(templatePath))
+                {
+                    foreach (var item in replacements)
+                    {
+                        // Простая замена текста
+                        document.ReplaceText(item.Key, item.Value);
+                    }
+
+                    // Сохраняем как новый файл
+                    document.SaveAs(savePath);
+                }
+
+                // 6. ФИНАЛЬНАЯ ПРОВЕРКА И ОТКРЫТИЕ
+                if (File.Exists(savePath))
+                {
+                    long fileSize = new FileInfo(savePath).Length;
+
+                    string message = $"Договор успешно создан!\n";
+
+                    MessageBox.Show(message, "УСПЕХ", MessageBoxButton.OK, MessageBoxImage.Information);
+
+                    // Попытка открыть файл
+                    try
+                    {
+                        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(savePath)
+                        {
+                            UseShellExecute = true
+                        });
+                    }
+                    catch (Exception openEx)
+                    {
+                        MessageBox.Show($"Файл создан, но не удалось открыть автоматически:\n{openEx.Message}\n\nОткройте файл вручную по пути выше.", "Предупреждение", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    }
+                }
+                else
+                {
+                    MessageBox.Show($"КРИТИЧЕСКАЯ ОШИБКА!\nФайл НЕ был создан на диске.\n\nПуть попытки сохранения:\n{savePath}\n\nПроверьте антивирус или права доступа к папке:\n{appPath}",
+                        "ФАЙЛ НЕ НАЙДЕН", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+            catch (Exception ex)
+            {
+                string fullError = $"Ошибка при создании договора:\n{ex.Message}";
+                if (ex.InnerException != null)
+                    fullError += $"\n\nДетали: {ex.InnerException.Message}";
+
+                MessageBox.Show(fullError, "КРИТИЧЕСКАЯ ОШИБКА", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
     }
 }

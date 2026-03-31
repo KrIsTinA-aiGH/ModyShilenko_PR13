@@ -60,6 +60,11 @@
           <Property Name="Phone" Type="nvarchar" MaxLength="20" />
           <Property Name="Email" Type="nvarchar" MaxLength="100" />
           <Property Name="PhotoPath" Type="nvarchar" MaxLength="500" />
+          <Property Name="PassportSeries" Type="nvarchar" MaxLength="10" />
+          <Property Name="PassportNumber" Type="nvarchar" MaxLength="20" />
+          <Property Name="PassportIssuedBy" Type="nvarchar" MaxLength="255" />
+          <Property Name="PassportIssueDate" Type="datetime" />
+          <Property Name="PassportAddress" Type="nvarchar" MaxLength="255" />
         </EntityType>
         <EntityType Name="Maintenance">
           <Key>
@@ -525,6 +530,11 @@
           <NavigationProperty Name="EmployeePositions" Relationship="Self.FK__Employees__Posit__3D5E1FD2" FromRole="Employees" ToRole="EmployeePositions" />
           <NavigationProperty Name="Users" Relationship="Self.FK_AuthUsers_Employees" FromRole="Employees" ToRole="Users" />
           <Property Name="PhotoPath" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+          <Property Name="PassportSeries" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
+          <Property Name="PassportNumber" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="PassportIssuedBy" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="PassportIssueDate" Type="DateTime" Precision="3" />
+          <Property Name="PassportAddress" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
         </EntityType>
         <EntityType Name="Maintenance">
           <Key>
@@ -995,6 +1005,11 @@
           <EntitySetMapping Name="Employees">
             <EntityTypeMapping TypeName="AutobaseModel.Employees">
               <MappingFragment StoreEntitySet="Employees">
+                <ScalarProperty Name="PassportAddress" ColumnName="PassportAddress" />
+                <ScalarProperty Name="PassportIssueDate" ColumnName="PassportIssueDate" />
+                <ScalarProperty Name="PassportIssuedBy" ColumnName="PassportIssuedBy" />
+                <ScalarProperty Name="PassportNumber" ColumnName="PassportNumber" />
+                <ScalarProperty Name="PassportSeries" ColumnName="PassportSeries" />
                 <ScalarProperty Name="PhotoPath" ColumnName="PhotoPath" />
                 <ScalarProperty Name="EmployeeID" ColumnName="EmployeeID" />
                 <ScalarProperty Name="FirstName" ColumnName="FirstName" />

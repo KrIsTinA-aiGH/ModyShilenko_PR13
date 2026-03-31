@@ -5,10 +5,10 @@
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:local="clr-namespace:Shilenko_wpf1.Pages"
       mc:Ignorable="d" 
-      d:DesignHeight="600" d:DesignWidth="900"
+      d:DesignHeight="600" d:DesignWidth="1200"
       Title="Список сотрудников">
 
-    <Grid Background="White">
+    <Grid Background="White" Margin="0,0,-48,0">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -16,7 +16,7 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- Заголовок и кнопка печати -->
+        <!-- Заголовок и кнопки -->
         <Grid Grid.Row="0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
@@ -27,9 +27,16 @@
                        FontSize="24" FontWeight="Bold" 
                        HorizontalAlignment="Center" Margin="10"/>
 
-            <Button Grid.Column="1" Content="Печать списка" 
-                    Margin="10" Padding="15,5"
-                    Click="PrintListButton_Click"/>
+            <!-- Кнопка Печать списка -->
+            <Button Content="Печать списка" 
+                    Margin="1101,12,5,11.333" Padding="15,5"
+                    Click="PrintListButton_Click" Height="30" Width="Auto" Grid.ColumnSpan="2"/>
+
+            <!-- Кнопка Создать договор -->
+            <Button Content="Создать договор" 
+                    Margin="948,12,152,0.333" Padding="15,5"
+                    Click="CreateContractButton_Click" Height="41" Width="Auto"
+                    VerticalAlignment="Center" Background="#FFD700" Foreground="Black" FontWeight="Bold" RenderTransformOrigin="-0.085,0.524"/>
         </Grid>
 
         <!-- Панель поиска и фильтрации -->
@@ -41,7 +48,7 @@
             <ComboBox x:Name="cmbPositionFilter" Width="200" Margin="5,0"
                       SelectionChanged="cmbPositionFilter_SelectionChanged"/>
             <Button x:Name="btnAddEmployee" Content="Добавить сотрудника" 
-                    Margin="20,0,5,0" Padding="10,5" Click="btnAddEmployee_Click"/>
+                    Margin="20,0,5,0" Padding="10,5" Click="btnAddEmployee_Click" VerticalAlignment="Top" Height="30" Width="168"/>
         </StackPanel>
 
         <!-- FlowDocumentReader с ListView внутри -->
@@ -51,23 +58,65 @@
                 <BlockUIContainer>
                     <ListView x:Name="lvEmployees"
                               MouseDoubleClick="lvEmployees_MouseDoubleClick"
-                              BorderThickness="0">
+                              BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Auto">
                         <ListView.View>
                             <GridView>
-                                <GridViewColumn Header="ID" Width="50" 
-                                                DisplayMemberBinding="{Binding EmployeeID}"/>
-                                <GridViewColumn Header="Фамилия" Width="120" 
-                                                DisplayMemberBinding="{Binding LastName}"/>
-                                <GridViewColumn Header="Имя" Width="120" 
-                                                DisplayMemberBinding="{Binding FirstName}"/>
-                                <GridViewColumn Header="Должность" Width="150" 
-                                                DisplayMemberBinding="{Binding EmployeePositions.PositionName}"/>
-                                <GridViewColumn Header="Дата приёма" Width="100" 
-                                                DisplayMemberBinding="{Binding HireDate, StringFormat='{}{0:dd.MM.yyyy}'}"/>
-                                <GridViewColumn Header="Телефон" Width="120" 
-                                                DisplayMemberBinding="{Binding Phone}"/>
-                                <GridViewColumn Header="Email" Width="200" 
-                                                DisplayMemberBinding="{Binding Email}"/>
+                                <!-- Основные данные -->
+                                <GridViewColumn Header="ID" Width="40" DisplayMemberBinding="{Binding EmployeeID}"/>
+                                <GridViewColumn Header="Фамилия" Width="120" DisplayMemberBinding="{Binding LastName}"/>
+                                <GridViewColumn Header="Имя" Width="120" DisplayMemberBinding="{Binding FirstName}"/>
+                                <GridViewColumn Header="Должность" Width="150" DisplayMemberBinding="{Binding EmployeePositions.PositionName}"/>
+                                <GridViewColumn Header="Дата приёма" Width="90" DisplayMemberBinding="{Binding HireDate, StringFormat='{}{0:dd.MM.yyyy}'}"/>
+
+                                <!-- === НОВЫЕ КОЛОНКИ: ПАСПОРТ === -->
+                                <!-- Серия -->
+                                <GridViewColumn Header="Паспорт (Серия)" Width="90">
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding PassportSeries, TargetNullValue='-', FallbackValue='-'}" 
+                                                       TextAlignment="Center"/>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+
+                                <!-- Номер -->
+                                <GridViewColumn Header="Номер" Width="90">
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding PassportNumber, TargetNullValue='-', FallbackValue='-'}" 
+                                                       TextAlignment="Center"/>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+
+                                <!-- Дата выдачи -->
+                                <GridViewColumn Header="Дата выдачи" Width="100">
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock TextAlignment="Center">
+                                                <TextBlock.Text>
+                                                    <MultiBinding StringFormat="{}{0:dd.MM.yyyy}">
+                                                        <Binding Path="PassportIssueDate"/>
+                                                    </MultiBinding>
+                                                </TextBlock.Text>
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Text" Value="-"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding PassportIssueDate}" Value="{x:Null}">
+                                                                <Setter Property="Text" Value="-"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <!-- =============================== -->
+
+                                <GridViewColumn Header="Телефон" Width="110" DisplayMemberBinding="{Binding Phone}"/>
+                                <GridViewColumn Header="Email" Width="180" DisplayMemberBinding="{Binding Email}"/>
                             </GridView>
                         </ListView.View>
                     </ListView>
@@ -76,6 +125,6 @@
         </FlowDocumentReader>
 
         <!-- Статусная строка -->
-        <TextBlock Grid.Row="3" x:Name="tbStatus" Margin="10"/>
+        <TextBlock Grid.Row="3" x:Name="tbStatus" Margin="10" FontWeight="Bold"/>
     </Grid>
 </Page>
